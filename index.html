@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perks Makers Portal — Vendors &amp; Artists</title>
+<style>
+  :root { --brown:#5c3d1e; --amber:#e8a838; --cream:#fff8e7; --ink:#2b2118; --line:#e3d5bd; --bad:#b3261e; --ok:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:var(--brown); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:2px 0 0; font-size:13px; opacity:.85; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:17px; color:var(--brown); }
+  .card h3 { margin:14px 0 6px; font-size:15px; color:var(--brown); }
+  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid #c9b896; border-radius:8px; background:#fff; }
+  button { background:var(--brown); color:#fff; border:0; border-radius:8px; padding:12px 16px; font-size:16px; font-weight:600; width:100%; margin-top:12px; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--brown); border:2px solid var(--brown); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .msg { padding:10px 12px; border-radius:8px; margin:10px 0; font-size:14px; display:none; white-space:pre-line; }
+  .msg.err { background:#fdecea; color:var(--bad); display:block; }
+  .msg.good { background:#e6f4ea; color:var(--ok); display:block; }
+  .msg.info { background:#fdf3d8; color:#7a5b12; display:block; }
+  #upload-summary { white-space:pre-line; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--brown); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:#eee; }
+  .chip.trial { background:#fdf3d8; color:#7a5b12; }
+  .chip.regular, .chip.unused { background:#e6f4ea; color:var(--ok); }
+  .chip.flag { background:#fdecea; color:var(--bad); }
+  .chip.pending { background:#e8eefc; color:#274690; }
+  .bigcard { font-size:22px; font-weight:700; text-align:center; border:2px dashed var(--amber); border-radius:10px; padding:14px; margin:10px 0; background:#fffdf4; }
+  .small { font-size:13px; color:#6b5a44; }
+  .agreement-text { white-space:pre-wrap; background:#fffdf4; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:14px; max-height:260px; overflow:auto; }
+  .hidden { display:none; }
+  .signout { background:none; color:#fff; border:1px solid #fff; width:auto; padding:6px 12px; font-size:13px; margin:0; float:right; }
+  .sheetwrap { overflow-x:auto; }
+  table.sheet input { width:88px; padding:7px; font-size:14px; }
+  table.sheet tr.cathead td { background:#f7ecd4; font-weight:700; color:var(--brown); font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  table.sheet input.edited { background:#fdf3d8; border-color:var(--amber); }
+  table.sheet tr.edited-row td:first-child { box-shadow: inset 4px 0 0 var(--amber); }
+  table.sheet tr.newrow td { background:#eef6ee; }
+  .mini-btn { width:auto; padding:5px 10px; font-size:12px; margin-top:6px; }
+  .modebtn { font-size:14px; padding:8px 14px; margin:0 6px 4px 0; }
+  .modebtn.on { background:var(--brown); color:#fff; border-color:var(--brown); }
+  .pmenu { position:relative; display:inline-block; }
+  .pmenu-btn { width:auto; padding:4px 10px; font-size:14px; margin:0; }
+  .pmenu-list { position:absolute; right:0; top:110%; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,.18); min-width:200px; z-index:5; padding:4px; }
+  .pmenu-list button { background:#fff; color:var(--ink); text-align:left; font-weight:500; font-size:14px; padding:9px 10px; margin:0; border-radius:6px; }
+  .pmenu-list button:hover { background:var(--cream); }
+  .pmenu-list button.armed { color:var(--bad); font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <button id="signout" class="signout hidden">Sign out</button>
+  <h1>Perks Makers Portal</h1>
+  <p id="who">For Perks Coffee House vendors &amp; artists</p>
+</header>
+<main>
+  <div id="notice" class="msg"></div>
+
+  <!-- ============ SIGN-IN ============ -->
+  <section id="view-signin">
+    <div class="card">
+      <h2>Sign in</h2>
+      <p class="small">Accounts are created when Perks approves a vendor or artist application. Sign in with the email address on your application.</p>
+      <label for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <button id="btn-code">Email me a sign-in code</button>
+      <div id="code-row" class="hidden">
+        <label for="code">Code from the email (6 numbers)</label>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
+        <button id="btn-verify">Sign in with this code</button>
+      </div>
+      <div id="google-row" class="hidden">
+        <p class="small" style="text-align:center;margin:12px 0 4px;">— or —</p>
+        <div id="google-btn"></div>
+      </div>
+      <p class="small" style="text-align:center;margin-top:14px;">
+        <a href="#" id="link-password">Use a password instead</a>
+      </p>
+      <div id="pw-row" class="hidden">
+        <label for="password">Your password</label>
+        <input id="password" type="password" autocomplete="current-password">
+        <button id="btn-pw" class="secondary">Sign in with password</button>
+        <p class="small">No password yet? Sign in with an emailed code first, then you can set one. Perks never sees or hands out passwords.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MAIN ============ -->
+  <section id="view-main" class="hidden">
+    <div id="agreement-card" class="card hidden">
+      <h2 id="agreement-title">Your agreement</h2>
+      <p class="small" id="agreement-note"></p>
+      <div id="agreement-text" class="agreement-text"></div>
+      <button id="btn-accept">I agree to this agreement</button>
+    </div>
+
+    <div id="vendor-sections" class="hidden">
+      <div class="card">
+        <h2>My products</h2>
+        <p>
+          <button id="btn-mode-sheet" class="secondary mini-btn modebtn on">Working sheet</button>
+          <button id="btn-mode-inventory" class="secondary mini-btn modebtn">Inventory count</button>
+        </p>
+        <div id="mode-sheet">
+          <p class="small">Your whole range on one sheet, grouped by category. Fill in a drop-off quantity or a new price on any line, add new products below, then submit the whole sheet at once. Drop-off quantities land on your word: what you enter counts straight into your stock, and you are responsible for your own counts (Perks is not responsible for lost or stolen items). New prices and new products land as Pending for Perks to approve. Changed lines highlight as you type so you can see exactly what will go. Your on-hand counts are read-only here — they move when Toast records a sale, a drop-off lands, or you set them yourself with an inventory count.</p>
+          <label>Drop-offs on this sheet are for</label>
+          <div id="sheet-store-area"></div>
+          <label>Planned drop-off date (optional)</label>
+          <input id="sheet-date" type="date">
+          <div id="sheet" class="sheetwrap"></div>
+          <h3>Add a new product</h3>
+          <p class="small">Stick one of your unused new-item labels on the product first, then add its row here with the barcode you used. Nothing waits on a print run. The row joins the sheet under its category and goes to Perks when you submit.</p>
+          <label>Category</label>
+          <select id="nr-category"></select>
+          <div id="nr-newcat-row" class="hidden">
+            <label>New category name</label>
+            <input id="nr-newcat" type="text">
+          </div>
+          <label>Product name</label>
+          <input id="nr-name" type="text">
+          <label>Price ($)</label>
+          <input id="nr-price" type="text" inputmode="decimal" autocomplete="off">
+          <label>Barcode you used (your unused labels only)</label>
+          <select id="nr-barcode"></select>
+          <label>Photo of the product (optional — you can also add or replace it later, from the product's row on the sheet)</label>
+          <span id="nr-photo-slot"><input id="nr-photo" type="file" accept="image/*"></span>
+          <button id="btn-addrow" class="secondary gateable">Add this product to the sheet</button>
+          <button id="btn-submitsheet" class="gateable">Submit the whole sheet</button>
+          <button id="btn-download-sheet" class="secondary">Download for Excel</button>
+        </div>
+        <div id="mode-inventory" class="hidden">
+          <p class="small">Count what is actually on the shelves and enter it here. What you submit becomes your count of record — Perks takes it on your word and does not double-check it. Your counts are your responsibility, and Perks is not responsible for lost or stolen items. Tick <strong>Remove</strong> on a product to take it off your list for good; Perks retires its barcode in Toast from the next daily digest.</p>
+          <div id="inv-sheet" class="sheetwrap"></div>
+          <button id="btn-submitinventory" class="gateable">Submit inventory</button>
+          <button id="btn-download-inv" class="secondary">Download for Excel</button>
+        </div>
+        <div id="upload-block">
+          <h3>Work from a file instead</h3>
+          <p class="small">Working from home? Download either form above, fill it in with Excel on your computer, save it as CSV, and upload it back here. The upload reads the form's own marker line to tell which form it is, shows you what it found, and only then submits — through the same checks as typing on this page. In the working-sheet file you can also add new products: add a row with Product # left blank and the short number from one of your unused barcode labels.</p>
+          <label>Upload a completed file (CSV)</label>
+          <input id="up-file" type="file" accept=".csv,text/csv">
+          <div id="upload-review" class="hidden">
+            <p id="upload-summary" class="small"></p>
+            <button id="btn-upload-submit" class="gateable">Submit this file</button>
+            <button id="btn-upload-cancel" class="secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Barcodes I hold</h2>
+        <div id="block"></div>
+        <p class="small">Your new-item label block. Unused labels are yours to stick on new products; a label in trial is riding on a product Perks is approving, and once a product becomes a regular its label is adopted and never changes.</p>
+      </div>
+
+      <div class="card">
+        <h2>My sales &amp; settlement</h2>
+        <div id="sales"></div>
+        <p class="small">Your month-end statement lands here too, as soon as it is ready.</p>
+      </div>
+    </div>
+
+    <div id="artist-sections" class="hidden">
+      <div class="card">
+        <h2>My pieces on the wall</h2>
+        <div id="pieces"></div>
+        <p class="small" id="artist-barcode-line"></p>
+      </div>
+      <div class="card">
+        <h2 id="ap-title">Bring in a new piece</h2>
+        <div id="ap-swapbar" class="msg info hidden"></div>
+        <p class="small">This is the one place a new piece starts — your first piece, the next one after a sale, or a swap for the piece on the wall now. No approval needed: it goes live on your page right away and its 30-day clock starts today.</p>
+        <p class="small" id="ap-barcode-note"></p>
+        <label>Piece name</label>
+        <input id="ap-name" type="text">
+        <label>Price ($)</label>
+        <input id="ap-price" type="text" inputmode="decimal" autocomplete="off">
+        <label>Store</label>
+        <select id="ap-store"><option>King Street</option><option>Veterans Blvd</option></select>
+        <label>Photo of the piece WITH its wall card in the frame</label>
+        <input id="ap-photo" type="file" accept="image/*">
+        <p class="small">Your wall card should read exactly this:</p>
+        <div class="bigcard" id="ap-cardpreview">—</div>
+        <button id="btn-addpiece" class="gateable">Register this piece</button>
+        <button id="btn-cancelswap" class="secondary hidden">Cancel the swap</button>
+      </div>
+      <div class="card">
+        <h2>Sold pieces &amp; payouts</h2>
+        <div id="sold"></div>
+      </div>
+    </div>
+
+    <div id="owner-sections" class="hidden">
+      <div class="card">
+        <h2>Waiting for an owner</h2>
+        <p class="small">Every vendor's pending new products and price changes, in one list. Approving a new product makes it a regular and adopts its barcode. Approving a price change puts the new price on the product. Rejecting a new product frees its barcode label back to the vendor's unused block.</p>
+        <div id="pending-list"></div>
+      </div>
+    </div>
+
+    <div class="card" id="account-card">
+      <h2>My account</h2>
+      <p class="small">Want a password for quicker sign-ins? Set one here — it is yours alone, Perks never sees it.</p>
+      <label>New password (8+ characters)</label>
+      <input id="setpw" type="password" autocomplete="new-password">
+      <button id="btn-setpw" class="secondary">Set my password</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= CONFIG =================
+ * BRIDGE_URL: paste the portal bridge web-app URL here after
+ * Ken deploys portal-bridge.gs (see the deploy note).
+ * GOOGLE_CLIENT_ID: optional; enables the Google button.
+ * Test mode: open this page with ?mock=vendor, ?mock=artist
+ * or ?mock=owner to see the whole portal against built-in
+ * sample data. */
+var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzxzHDhgxJwxUlML727VZ9HAbHe9Ydgknft3gHKKECptsSmmpy-NPtQNUb_CToQQHHC/exec';
+var GOOGLE_CLIENT_ID = '';
+
+var MOCK = (location.search.match(/[?&]mock=(vendor|artist|owner)/) || [])[1] || '';
+
+/* ================= Pure helpers (also unit-tested) ================= */
+function ean13(n) {
+  var base = '20003' + ('0000' + Number(n)).slice(-5) + '00';
+  var sum = 0;
+  for (var i = 0; i < 12; i++) { var d = Number(base.charAt(i)); sum += (i % 2 === 0) ? d : d * 3; }
+  return base + String((10 - (sum % 10)) % 10);
+}
+function validBarcode(code) {
+  code = String(code || '').trim();
+  if (!/^20003\d{8}$/.test(code)) return false;
+  return ean13(Number(code.slice(5, 10))) === code;
+}
+function money(v) { var n = Number(v); return isFinite(n) ? '$' + n.toFixed(2) : '—'; }
+/* Parse a price the user typed, at submit/collect time ONLY.
+ * Money fields are plain text inputs (type="text",
+ * inputmode="decimal") because iOS number inputs plus any
+ * script touching the field mid-typing mangle decimals and
+ * throw the cursor to the left. Nothing ever writes back into
+ * a money field while the user is typing; this parser is the
+ * single place typed text becomes a number. Accepts "45",
+ * "45.5", "45.50", "$45.50" (a leading $ and spaces are
+ * stripped). Returns the value, or null for anything that is
+ * not a price over $0 with at most 2 decimal places: empty,
+ * non-numeric, zero, negative, or 3+ decimals. */
+function parsePrice(text) {
+  var s = String(text == null ? '' : text).trim();
+  if (s.charAt(0) === '$') s = s.slice(1).trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  var n = Number(s);
+  return (isFinite(n) && n > 0) ? n : null;
+}
+function personShare(split) {
+  var m = String(split || '').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  var t = Number(m[1]) + Number(m[2]);
+  return t ? Number(m[2]) / t : null;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ================= Bridge calls ================= */
+var session = { token: '', data: null };
+
+function api(action, payload) {
+  payload = payload || {};
+  payload.action = action;
+  if (session.token) payload.token = session.token;
+  if (MOCK) return Promise.resolve(mockApi(action, payload));
+  if (!BRIDGE_URL) return Promise.resolve({ success: false, error: 'not-connected',
+    message: 'This portal is not connected yet. (Staged build — the bridge URL goes in at deploy time.)' });
+  return fetch(BRIDGE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { success: false, error: 'network', message: 'Could not reach the portal. Check your connection and try again.' }; });
+}
+
+/* ================= Mock bridge (test mode only) ================= */
+function mockData(type) {
+  if (type === 'vendor') return {
+    success: true,
+    person: { name: 'Vanessa', business: 'TuTuLy Unique', type: 'Vendor', split: '25 / 75', stores: 'King Street + Veterans Blvd', storesList: ['King Street', 'Veterans Blvd'] },
+    profile: {}, agreement: { currentVersion: 'Version 1, December 15, 2026', title: 'Perks Coffee House Consignment Agreement (Vendor)', text: 'Sample agreement text for the staged test.', acceptedVersion: '', accepted: false, needsAcceptance: true },
+    products: [
+      { productNo: 45, name: 'Shelf Sitter', barcode: '2000300045006', price: 20, status: 'Regular', category: 'Sewn Gifts', countKing: 10, countVeterans: 0, countsAsOf: '2026-12-14' },
+      { productNo: 46, name: 'Resin Trinket - Pocket Dino', barcode: '2000300046003', price: 6, status: 'Regular', category: 'Pocket Gifts', countKing: 14, countVeterans: 0, countsAsOf: '2026-12-14' },
+      { productNo: 49, name: 'Pocket Hug (Heart)', barcode: '2000300049004', price: 6, status: 'Regular', category: 'Pocket Gifts', countKing: 28, countVeterans: 0, countsAsOf: '2026-12-14' },
+      { productNo: 51, name: 'Page Holder', barcode: '2000300051007', price: 10, status: 'Regular', category: 'Reading Gifts', countKing: 7, countVeterans: 0, countsAsOf: '2026-12-14' }
+    ],
+    barcodeBlock: [
+      { productNo: 95, barcode: '2000300095001', status: 'Unused', productUsingIt: '' },
+      { productNo: 96, barcode: '2000300096008', status: 'In trial', productUsingIt: 'Sample Trial Item' },
+      { productNo: 97, barcode: '2000300097005', status: 'Adopted', productUsingIt: 'Pocket Hug (Heart)' },
+      { productNo: 98, barcode: '2000300098002', status: 'Unused', productUsingIt: '' }
+    ],
+    dropoffs: [ { date: '2026-12-12', store: 'King Street', product: 'Shelf Sitter', qtyProposed: 5, qtyConfirmed: 5, status: 'Confirmed' } ],
+    sales: [ { month: '2026-12', store: 'King Street', gross: 42, shareToYou: 31.50, shareToPerks: 10.50, status: 'Running' } ]
+  };
+  return {
+    success: true,
+    person: { name: 'Sample Artist', business: '', type: 'Artist', split: '25 / 75', stores: 'King Street', storesList: ['King Street'] },
+    profile: {}, agreement: { currentVersion: 'Version 1, December 15, 2026', title: 'Perks Coffee House Art Display Agreement (Artist)', text: 'Sample agreement text for the staged test.', acceptedVersion: 'Version 1, December 15, 2026', accepted: true, needsAcceptance: false },
+    artistBarcode: '138 - 2000300138005',
+    pieces: [ { piece: 'River Bend', price: 120, store: 'King Street', dateUp: '2026-11-20', flagDate: '2026-12-20', status: 'On wall', flagged: false } ],
+    sold: [ { dateSold: '2026-12-01', piece: 'First Snow', store: 'King Street', price: 90, shareToArtist: 67.50 } ]
+  };
+}
+/* Stateful mock store: actions mutate ONE copy of the sample
+ * data, so a preview behaves like the real thing — a swap
+ * renames the current piece and restarts its shown clock, a
+ * take-down empties the space. mockData() itself stays pure
+ * for the unit tests. */
+var mockDb = null;
+function mockToday_() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function addDaysYmd(ymd, days) {
+  var p = String(ymd).split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + days);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function mockStore_() {
+  if (!mockDb) mockDb = JSON.parse(JSON.stringify(mockData(MOCK)));
+  return mockDb;
+}
+function mockOnWall_(db, piece) {
+  var pieces = db.pieces || [];
+  for (var i = 0; i < pieces.length; i++) {
+    if (pieces[i].piece === piece && pieces[i].status === 'On wall') return pieces[i];
+  }
+  return null;
+}
+/* The owner view's sample waiting list: pending items from
+ * TWO sample vendors (a claim and a price change from one, a
+ * claim from the other), in the bridge's ownerListPending
+ * shape. Stateful like the rest of the mock: an approve or a
+ * reject takes the item off the list. */
+var mockPendingItems = null;
+function mockPending_() {
+  if (!mockPendingItems) mockPendingItems = [
+    { kind: 'claim', ref: { tab: 'TuTuLy Unique - Vanessa', kind: 'claim', productNo: '96' },
+      personName: 'Vanessa', personBusiness: 'TuTuLy Unique', personType: 'Vendor',
+      productName: 'Sample Trial Item', productNo: '96', price: 9.50, category: 'Kitchen',
+      barcode: '2000300096008', photo: 'https://photos.example/trial-item', dateSubmitted: '2026-12-14' },
+    { kind: 'price-change', ref: { tab: 'TuTuLy Unique - Vanessa', kind: 'price-change', productNo: '46', oldPrice: 6, newPrice: 6.5 },
+      personName: 'Vanessa', personBusiness: 'TuTuLy Unique', personType: 'Vendor',
+      productName: 'Resin Trinket - Pocket Dino', productNo: '46', oldPrice: 6, newPrice: 6.5, dateSubmitted: '2026-12-14' },
+    { kind: 'claim', ref: { tab: 'Wild Rows - Lindsay', kind: 'claim', productNo: '75' },
+      personName: 'Lindsay', personBusiness: 'Wild Rows', personType: 'Vendor',
+      productName: 'Beeswax Wrap Set', productNo: '75', price: 14, category: 'Kitchen',
+      barcode: '2000300075003', photo: '', dateSubmitted: '2026-12-13' }
+  ];
+  return mockPendingItems;
+}
+function mockApi(action, payload) {
+  if (action === 'requestCode') return { success: true };
+  if (action === 'verifyCode' || action === 'passwordLogin' || action === 'googleSignIn') {
+    session.token = 'mock-token';
+    return { success: true, token: 'mock-token',
+      person: { type: MOCK === 'vendor' ? 'Vendor' : (MOCK === 'owner' ? 'Owner' : 'Artist') } };
+  }
+  if (action === 'readMyTab') {
+    if (MOCK === 'owner') return { success: true, person: { name: 'Perks Owner', type: 'Owner', owner: true } };
+    return mockStore_();
+  }
+  if (action === 'ownerListPending') return { success: true, items: mockPending_() };
+  if (action === 'ownerApproveItem' || action === 'ownerRejectItem') {
+    var ref = payload.ref || {};
+    var list = mockPending_();
+    var idx = -1;
+    list.forEach(function (it, i) {
+      var r = it.ref;
+      if (r.tab === ref.tab && r.kind === ref.kind && String(r.productNo) === String(ref.productNo) &&
+        Number(r.oldPrice || 0) === Number(ref.oldPrice || 0) && Number(r.newPrice || 0) === Number(ref.newPrice || 0)) idx = i;
+    });
+    if (idx < 0) return { success: false, error: 'That item is no longer waiting. (mock)' };
+    var gone = list.splice(idx, 1)[0];
+    return { success: true, message: (action === 'ownerApproveItem' ? 'Approved' : 'Rejected') +
+      ': ' + gone.productName + ' (' + (gone.personBusiness || gone.personName) + ') — taken off the waiting list (mock).' };
+  }
+  if (action === 'acceptAgreement') { var db0 = mockStore_(); db0.agreement.accepted = true; db0.agreement.needsAcceptance = false; return { success: true, message: 'Agreement accepted (mock).' }; }
+  if (action === 'submitVendorSheet') {
+    /* Mirror the bridge's store-scope check: the submitted
+     * store must be one this vendor is approved for. */
+    var dbM = mockStore_();
+    var permittedM = ((dbM.person || {}).storesList) || [];
+    var storeM = String(payload.store || '').trim();
+    if (storeM && permittedM.length && permittedM.indexOf(storeM) < 0) {
+      return { success: false, error: 'store-scope',
+        message: 'The store "' + storeM + '" is not one you are approved for — you are approved for ' + permittedM.join(' and ') + '. (mock)' };
+    }
+    /* Drop-offs land on the vendor's word: in the preview the
+     * quantities count straight into the sample stock, the way
+     * the real pull counts a Confirmed drop-off in. */
+    (payload.dropoffs || []).forEach(function (df) {
+      var pM = null;
+      (dbM.products || []).forEach(function (x) { if (String(x.productNo) === String(df.productNo)) pM = x; });
+      if (!pM || !storeM) return;
+      if (storeM === 'King Street') pM.countKing = (Number(pM.countKing) || 0) + (Number(df.qty) || 0);
+      if (storeM === 'Veterans Blvd') pM.countVeterans = (Number(pM.countVeterans) || 0) + (Number(df.qty) || 0);
+    });
+    var nD = (payload.dropoffs || []).length, nP = (payload.priceChanges || []).length, nN = (payload.newProducts || []).length;
+    return { success: true, counts: { dropoffs: nD, priceChanges: nP, newProducts: nN },
+      message: 'Sheet submitted (mock — nothing was written): ' + nD + ' drop-off line(s) accepted on your word' +
+        (nD ? ' — they count into your stock like a confirmed drop-off' : '') +
+        '; ' + nP + ' price change(s) and ' + nN + ' new product(s) land as Pending for Perks to approve.' };
+  }
+  if (action === 'submitVendorInventory') {
+    /* Mirror the bridge: counts are validated as whole numbers
+     * >= 0, written straight onto the sample products as the
+     * count of record, and a Remove marks the product Removed. */
+    var dbI = mockStore_(); var updI = 0, remI = 0;
+    var linesI = payload.lines || [];
+    for (var ii = 0; ii < linesI.length; ii++) {
+      var lnI = linesI[ii]; var pI = null;
+      (dbI.products || []).forEach(function (x) { if (String(x.productNo) === String(lnI.productNo)) pI = x; });
+      if (!pI) return { success: false, error: 'That product is not on your list. (mock)' };
+      if (lnI.remove) { pI.status = 'Removed'; remI++; continue; }
+      var badI = ['countKing', 'countVeterans'].some(function (k) {
+        var val = lnI[k];
+        return val !== null && val !== undefined &&
+          (!isFinite(Number(val)) || Math.floor(Number(val)) !== Number(val) || Number(val) < 0);
+      });
+      if (badI) return { success: false, error: 'Counts must be whole numbers, 0 or more. (mock)' };
+      var chI = false;
+      if (lnI.countKing != null && Number(lnI.countKing) !== (Number(pI.countKing) || 0)) { pI.countKing = Number(lnI.countKing); chI = true; }
+      if (lnI.countVeterans != null && Number(lnI.countVeterans) !== (Number(pI.countVeterans) || 0)) { pI.countVeterans = Number(lnI.countVeterans); chI = true; }
+      if (chI) { pI.countsAsOf = mockToday_(); updI++; }
+    }
+    if (!updI && !remI) return { success: false, error: 'Nothing changed — the counts already match. (mock)' };
+    return { success: true, counts: { updated: updI, removed: remI },
+      message: 'Inventory saved (mock — nothing was written): ' + updI + ' product count(s) updated, ' +
+        remI + ' product(s) removed. These are your counts of record now.' };
+  }
+  if (action === 'vendorSetProductPhoto') {
+    /* Mirror the bridge: the product must be the vendor's own;
+     * the link is recorded on the product (Notes, "Photo: …"),
+     * replacing any earlier one. Live write, no approval. */
+    var dbP = mockStore_(); var pP = null;
+    (dbP.products || []).forEach(function (x) { if (String(x.productNo) === String(payload.productNo)) pP = x; });
+    if (!pP) return { success: false, error: 'That product is not on your list. (mock)' };
+    if (!payload.photo) return { success: false, error: 'Please choose a photo first. (mock)' };
+    pP.notes = String(pP.notes || '').replace(/\s*Photo: \S+/g, '') +
+      ' Photo: https://photos.example/mock-' + pP.productNo;
+    return { success: true, message: 'Photo saved for ' + pP.name + ' (mock).' };
+  }
+  if (action === 'artistAddPiece') {
+    var dbA = mockStore_(); var tA = mockToday_();
+    dbA.pieces.push({ piece: payload.name, price: Number(payload.price), store: payload.store,
+      dateUp: tA, flagDate: addDaysYmd(tA, 30), status: 'On wall', flagged: false });
+    return { success: true, message: 'Piece registered and live (mock). It adopted your barcode and its 30-day clock started today.' };
+  }
+  if (action === 'artistRemovePiece' || action === 'artistTakeDownPiece') {
+    var dbT = mockStore_(); var hitT = mockOnWall_(dbT, payload.piece);
+    if (!hitT) return { success: false, error: 'That piece is not on your wall list.' };
+    hitT.status = 'Taken down'; hitT.dateDown = mockToday_();
+    return { success: true, message: '"' + payload.piece + '" marked taken down (mock). Your space is empty and held for you.' };
+  }
+  if (action === 'artistSwapPiece') {
+    var dbS = mockStore_(); var hitS = mockOnWall_(dbS, payload.oldPiece);
+    if (!hitS) return { success: false, error: 'That piece is not on your wall list.' };
+    var tS = mockToday_();
+    hitS.status = 'Taken down'; hitS.dateDown = tS;
+    dbS.pieces.push({ piece: payload.name, price: Number(payload.price), store: payload.store,
+      dateUp: tS, flagDate: addDaysYmd(tS, 30), status: 'On wall', flagged: false });
+    return { success: true, message: 'Swapped (mock): "' + payload.oldPiece + '" came down and "' + payload.name +
+      '" is up in its place under your same barcode, its clock restarted today.' };
+  }
+  return { success: true, message: 'Saved (mock — nothing was written).' };
+}
+
+/* ================= UI plumbing ================= */
+function $(id) { return document.getElementById(id); }
+function showMsg(kind, text) { var n = $('notice'); n.className = 'msg ' + kind; n.textContent = text || ''; if (!text) n.className = 'msg'; }
+function fail(res) { showMsg('err', (res && (res.message || res.error)) || 'Something went wrong.'); }
+
+/* Group products by category, in first-appearance order.
+ * Products with no category sit under 'General'. */
+function groupByCategory(products) {
+  var order = [], groups = {};
+  (products || []).forEach(function (p) {
+    var c = String(p.category || '').trim() || 'General';
+    if (!groups[c]) { groups[c] = []; order.push(c); }
+    groups[c].push(p);
+  });
+  return order.map(function (c) { return { category: c, products: groups[c] }; });
+}
+
+function sheetHeadHtml() {
+  return '<thead><tr><th>Product</th><th>Barcode</th><th>Price</th><th>King</th><th>Vet.</th><th>Drop-off qty</th><th>New price</th><th>Photo</th></tr></thead>';
+}
+
+/* A product the vendor removed (in an inventory count) leaves
+ * both grids — it is off their list for good. */
+function productRemoved_(p) { return String(p.status || '').trim().toLowerCase() === 'removed'; }
+
+/* A product's photo link rides in its Notes on the tab, as
+ * "Photo: <url>" — written by a claim that carried one, or by
+ * the row's photo control at any time after. */
+function productHasPhoto_(p) { return /Photo: https?:\/\//.test(String(p.notes || '')); }
+
+/* The vendor working sheet: every product at once, grouped by
+ * category, with read-only counts and an editable drop-off
+ * quantity and new price on each line. */
+function renderVendorGridHtml(d) {
+  var prods = (d.products || []).filter(function (p) { return !productRemoved_(p); });
+  if (!prods.length) return '<p class="small">No products yet — add your first one below.</p>';
+  var h = '<table class="sheet">' + sheetHeadHtml();
+  groupByCategory(prods).forEach(function (g) {
+    h += '<tbody data-cat="' + esc(g.category) + '"><tr class="cathead"><td colspan="8">' + esc(g.category) + '</td></tr>';
+    g.products.forEach(function (p) {
+      h += '<tr class="prow" data-pno="' + esc(p.productNo) + '" data-price="' + esc(p.price) + '">' +
+        '<td>' + esc(p.name) + (String(p.status).indexOf('Trial') === 0 ? ' <span class="chip trial">' + esc(p.status) + '</span>' : '') + '</td>' +
+        '<td>' + esc(p.barcode) + '</td><td>' + money(p.price) + '</td>' +
+        '<td>' + esc(p.countKing) + '</td><td>' + esc(p.countVeterans) + '</td>' +
+        '<td><input type="number" class="in-do" min="1" step="1" inputmode="numeric" placeholder="—"></td>' +
+        '<td><input type="text" class="in-np" inputmode="decimal" autocomplete="off" placeholder="' + esc(Number(p.price).toFixed(2)) + '"></td>' +
+        '<td>' + (productHasPhoto_(p) ? '<span class="chip regular">Photo on file</span><br>' : '') +
+        '<input type="file" class="in-photo" accept="image/*" data-pno="' + esc(p.productNo) + '"></td></tr>';
+    });
+    h += '</tbody>';
+  });
+  return h + '</table><p class="small">Counts as of ' + esc(prods[0].countsAsOf || '') + ' — sales come from Toast every night.</p>';
+}
+
+/* The inventory grid: the same product list, grouped the same
+ * way, but the on-hand counts are EDITABLE inputs pre-filled
+ * with the current counts — only for the stores the vendor is
+ * approved for (any other store shows a dash, not a box). Each
+ * row also carries a Remove tick. Submitting writes the counts
+ * as the vendor's count of record, on their word. */
+function renderInventoryGridHtml(d) {
+  var stores = permittedStores(d);
+  var hasK = stores.indexOf('King Street') >= 0, hasV = stores.indexOf('Veterans Blvd') >= 0;
+  var prods = (d.products || []).filter(function (p) { return !productRemoved_(p); });
+  if (!prods.length) return '<p class="small">No products to count.</p>';
+  var h = '<table class="sheet"><thead><tr><th>Product</th><th>Barcode</th><th>King count</th><th>Vet. count</th><th>Remove</th></tr></thead>';
+  groupByCategory(prods).forEach(function (g) {
+    h += '<tbody data-cat="' + esc(g.category) + '"><tr class="cathead"><td colspan="5">' + esc(g.category) + '</td></tr>';
+    g.products.forEach(function (p) {
+      var ck = Number(p.countKing) || 0, cv = Number(p.countVeterans) || 0;
+      h += '<tr class="irow" data-pno="' + esc(p.productNo) + '" data-name="' + esc(p.name) +
+        '" data-ck="' + ck + '" data-cv="' + cv + '">' +
+        '<td>' + esc(p.name) + '</td><td>' + esc(p.barcode) + '</td>' +
+        '<td>' + (hasK ? '<input type="number" class="inv-k" min="0" step="1" inputmode="numeric" value="' + ck + '">' : '—') + '</td>' +
+        '<td>' + (hasV ? '<input type="number" class="inv-v" min="0" step="1" inputmode="numeric" value="' + cv + '">' : '—') + '</td>' +
+        '<td><input type="checkbox" class="inv-rm" style="width:auto;"> <span class="small">Remove</span></td></tr>';
+    });
+    h += '</tbody>';
+  });
+  return h + '</table>';
+}
+
+/* Pure: turn extracted inventory rows into the submit payload.
+ * rows: [{productNo, name, curKing, curVeterans, countKing,
+ * countVeterans, remove}] — the counts are the raw field text,
+ * or null for a store the vendor is not approved for (not
+ * offered, never sent). A count must be a whole number >= 0;
+ * anything else lands in errors naming the line. Lines where
+ * nothing changed drop out; the bridge re-validates anyway. */
+function inventoryChangesFromRows(rows) {
+  var lines = [], errors = [];
+  (rows || []).forEach(function (r) {
+    if (r.remove) { lines.push({ productNo: r.productNo, remove: true }); return; }
+    var line = { productNo: r.productNo };
+    var changed = false, bad = false;
+    [['countKing', 'curKing', 'King Street'], ['countVeterans', 'curVeterans', 'Veterans Blvd']].forEach(function (f) {
+      var t = r[f[0]];
+      if (t === null || t === undefined) return; // store not offered
+      var s = String(t).trim();
+      if (!/^\d+$/.test(s)) {
+        errors.push('The ' + f[2] + ' count for ' + (r.name || ('product ' + r.productNo)) + ' ("' + t + '") is not a whole number — counts are whole items, 0 or more.');
+        bad = true; return;
+      }
+      line[f[0]] = Number(s);
+      if (Number(s) !== (Number(r[f[1]]) || 0)) changed = true;
+    });
+    if (!bad && changed) lines.push(line);
+  });
+  return { lines: lines, errors: errors };
+}
+
+/* ================= Excel round-trip (CSV) =================
+ * For vendors working from home: either form downloads as a
+ * CSV (Excel opens CSV natively), gets filled in on their
+ * computer, and uploads back here. The uploaded file is turned
+ * into the SAME change set the on-screen flow builds
+ * (sheetChangesFromRows / inventoryChangesFromRows) and goes
+ * out through the SAME bridge actions, so every validation —
+ * store scope, ownership, price parsing — applies unchanged.
+ * The row key is Product #, never the 13-digit barcode: Excel
+ * mangles long numbers, so the barcode rides along as a
+ * reference column only and is never read back on existing
+ * rows. New products CAN be added in the working-sheet file
+ * (Ken, Dec 15, 2026 — bulk adds from home are the main use):
+ * a row with Product # blank (or NEW), a name, a category, a
+ * price, and a barcode — the short series number off their
+ * barcode sheet or the full code — resolved against the
+ * vendor's own block at parse time and re-validated by the
+ * bridge. The parser rejects any Product # it does not
+ * recognise. */
+
+var VP_CSV_SHEET_MARKER = '# PERKS FORM: WORKING SHEET';
+var VP_CSV_INV_MARKER = '# PERKS FORM: INVENTORY';
+
+function csvCell_(v) {
+  var s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvRow_(cells) { return cells.map(csvCell_).join(','); }
+function moneyCsv_(v) { var n = Number(v); return isFinite(n) ? n.toFixed(2) : ''; }
+
+function buildSheetCsv(d) {
+  var unused = (d.barcodeBlock || [])
+    .filter(function (b) { return String(b.status).trim().toLowerCase() === 'unused'; })
+    .map(function (b) { return b.productNo; });
+  var lines = [
+    VP_CSV_SHEET_MARKER,
+    '# Fill in Drop-off qty and New price on your existing rows. To add a NEW product, add a row at the bottom: leave Product # blank, fill in Product, Category (one of yours, or a new name), Price, and the SHORT number from one of your unused barcode labels — the short number, not the long barcode, because Excel mangles long numbers. Then save as CSV and upload the file back in the portal. Do not rename or delete existing rows, and keep this marker line. After you submit, the confirmation in the portal shows each drop-off\'s new expected total (your count of record plus what you added), and the next download of this form will carry the updated counts of record.',
+    unused.length
+      ? '# Your unused barcode labels, by short number: ' + unused.join(', ') + '. A new product in the file needs one of these.'
+      : '# You have no unused barcode labels left, so the file cannot add new products — ask Perks for more labels.',
+    csvRow_(['Product #', 'Product', 'Category', 'Barcode', 'Price', 'On hand King', 'On hand Veterans', 'Drop-off qty', 'New price'])
+  ];
+  groupByCategory((d.products || []).filter(function (p) { return !productRemoved_(p); })).forEach(function (g) {
+    g.products.forEach(function (p) {
+      lines.push(csvRow_([p.productNo, p.name, g.category, p.barcode, moneyCsv_(p.price),
+        p.countKing, p.countVeterans, '', '']));
+    });
+  });
+  return lines.join('\r\n') + '\r\n';
+}
+
+function buildInventoryCsv(d) {
+  var lines = [
+    VP_CSV_INV_MARKER,
+    '# Edit Count King and Count Veterans to what is actually on the shelves, and put YES in Remove? to take a product off your list. Then save as CSV and upload the file back in the portal. Do not rename or delete rows, and keep this marker line. What you submit becomes your count of record.',
+    csvRow_(['Product #', 'Product', 'Category', 'Barcode', 'Price', 'On hand King', 'On hand Veterans', 'Count King', 'Count Veterans', 'Remove?'])
+  ];
+  groupByCategory((d.products || []).filter(function (p) { return !productRemoved_(p); })).forEach(function (g) {
+    g.products.forEach(function (p) {
+      lines.push(csvRow_([p.productNo, p.name, g.category, p.barcode, moneyCsv_(p.price),
+        p.countKing, p.countVeterans, p.countKing, p.countVeterans, '']));
+    });
+  });
+  return lines.join('\r\n') + '\r\n';
+}
+
+/* A small CSV reader: quoted fields, doubled quotes, CRLF. */
+function parseCsvRows(text) {
+  var rows = [], row = [], field = '', inQ = false;
+  var s = String(text || '');
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charAt(i);
+    if (inQ) {
+      if (c === '"') {
+        if (s.charAt(i + 1) === '"') { field += '"'; i++; } else inQ = false;
+      } else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+    else if (c !== '\r') field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+/* Resolve a barcode as typed in a file's new-product row
+ * against the vendor's own block. Accepts EITHER the short
+ * series number off their barcode sheet (like "78" — the
+ * Excel-proof form, since Excel mangles the long code) OR the
+ * full 13-digit code. The label must be in their block and
+ * currently Unused; the bridge re-validates both server-side
+ * in the batch validation, exactly as for an on-screen row. */
+function resolveBlockBarcode_(cell, block) {
+  var s = String(cell || '').trim();
+  if (!s) return { error: 'no barcode given — a new product needs one of your unused labels.' };
+  var full = '';
+  if (/^\d{1,5}$/.test(s)) full = ean13(Number(s));
+  else if (/^20003\d{8}$/.test(s)) full = s;
+  else return { error: '"' + s + '" does not look like one of your barcode labels — use the short number from your barcode sheet (like 78).' };
+  var hit = null;
+  (block || []).forEach(function (b) { if (String(b.barcode) === full) hit = b; });
+  if (!hit) return { error: 'barcode ' + s + ' is not in your new-item block — use one of your unused labels.' };
+  if (String(hit.status).trim().toLowerCase() !== 'unused') {
+    return { error: 'barcode ' + s + ' is already in use (' + hit.status + ') — pick an unused label.' };
+  }
+  return { barcode: full };
+}
+
+/* Pure: parse an uploaded form back into collect-ready rows.
+ * text: the file's contents. products: the vendor's loaded
+ * products (the ownership list — anything else is rejected).
+ * stores: the vendor's permitted stores. block: the vendor's
+ * barcode block, for resolving new-product rows. Returns
+ * { ok, kind: 'sheet'|'inventory', errors, existing, invRows,
+ * newProducts } where existing + newProducts feed
+ * sheetChangesFromRows and invRows feeds
+ * inventoryChangesFromRows, so a file produces exactly the
+ * payload shapes the on-screen collect produces. A sheet row
+ * with Product # blank (or NEW) is a new product: name,
+ * category, price, and a barcode from the vendor's unused
+ * block (short number or full code). */
+function parseUploadCsv(text, products, stores, block) {
+  var raw = String(text || '').replace(/^\uFEFF/, '');
+  var kind = '';
+  if (raw.indexOf('PERKS FORM: WORKING SHEET') >= 0) kind = 'sheet';
+  else if (raw.indexOf('PERKS FORM: INVENTORY') >= 0) kind = 'inventory';
+  if (!kind) {
+    return { ok: false, kind: '', errors: ['This file is not a Perks form — its marker line is missing. Download a fresh form from the portal and fill that one in. Nothing was submitted.'], existing: [], invRows: [], newProducts: [] };
+  }
+  var errors = [];
+  var byNo = {};
+  (products || []).forEach(function (p) { byNo[String(p.productNo)] = p; });
+  var rows = parseCsvRows(raw);
+  var hi = -1, header = null;
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() === 'Product #') {
+      hi = i; header = rows[i].map(function (c) { return String(c).trim(); }); break;
+    }
+  }
+  if (hi < 0) {
+    return { ok: false, kind: kind, errors: ['The form\'s column headings were not found — the file looks changed. Download a fresh form and try again. Nothing was submitted.'], existing: [], invRows: [], newProducts: [] };
+  }
+  function col(name) { return header.indexOf(name); }
+  var iDo = col('Drop-off qty'), iNp = col('New price');
+  var iCk = col('Count King'), iCv = col('Count Veterans'), iRm = col('Remove?');
+  var iProd = col('Product'), iCat = col('Category'), iBc = col('Barcode'), iPrice = col('Price');
+  if (kind === 'sheet' && (iDo < 0 || iNp < 0 || iProd < 0 || iCat < 0 || iBc < 0 || iPrice < 0)) {
+    errors.push('The working-sheet columns were not found. Download a fresh form and try again.');
+  }
+  if (kind === 'inventory' && (iCk < 0 || iCv < 0 || iRm < 0)) {
+    errors.push('The inventory columns (Count King, Count Veterans, Remove?) were not found. Download a fresh form and try again.');
+  }
+  var permitted = stores || [];
+  var existing = [], invRows = [], newProducts = [];
+  var usedNewBarcodes = {};
+  for (var r = hi + 1; r < rows.length; r++) {
+    var cells = rows[r];
+    var no = String(cells[0] || '').trim();
+    if (no.charAt(0) === '#') continue; // comment lines are never data
+    if (no === '' || no.toUpperCase() === 'NEW') {
+      // A new-product row (working sheet only).
+      var nm = String(cells[iProd] || '').trim(), ct = String(cells[iCat] || '').trim();
+      var bc = String(cells[iBc] || '').trim(), pr = String(cells[iPrice] || '').trim();
+      if (!nm && !ct && !bc && !pr) continue; // a spare blank row
+      if (kind !== 'sheet') {
+        errors.push('A row with no Product # was found in the inventory form — inventory covers your existing products only. Add new products on the working sheet.');
+        continue;
+      }
+      var lbl = 'New product row ' + (newProducts.length + 1);
+      if (!nm) { errors.push(lbl + ': give the product a name.'); continue; }
+      if (!ct) { errors.push(lbl + ' (' + nm + '): give it a category — one of yours, or a new name.'); continue; }
+      var pp = parsePrice(pr);
+      if (pp === null) { errors.push(lbl + ' (' + nm + '): the price ("' + pr + '") is not a price — use a number over $0 with at most 2 decimal places.'); continue; }
+      var rb = resolveBlockBarcode_(bc, block);
+      if (rb.error) { errors.push(lbl + ' (' + nm + '): ' + rb.error); continue; }
+      if (usedNewBarcodes[rb.barcode]) { errors.push(lbl + ' (' + nm + '): that barcode label is used twice in this file.'); continue; }
+      usedNewBarcodes[rb.barcode] = true;
+      newProducts.push({ name: nm, price: pp, barcode: rb.barcode, category: ct });
+      continue;
+    }
+    var p = byNo[no];
+    if (!p) {
+      errors.push('Product # ' + no + ' is not on your list — the file may be out of date. Download a fresh form and try again. (To add a new product, add a row with Product # left blank.)');
+      continue;
+    }
+    if (kind === 'sheet') {
+      var dq = String(cells[iDo] || '').trim();
+      if (dq !== '' && !(Number(dq) > 0)) {
+        errors.push('The drop-off quantity for ' + p.name + ' ("' + dq + '") is not a number over 0.');
+      }
+      existing.push({ productNo: String(p.productNo), currentPrice: Number(p.price),
+        dropQty: dq, newPrice: String(cells[iNp] || '').trim() });
+    } else {
+      var rmRaw = String(cells[iRm] || '').trim();
+      var rmUp = rmRaw.toUpperCase();
+      var isRm = (rmUp === 'YES' || rmUp === 'Y');
+      if (rmRaw !== '' && !isRm) {
+        errors.push('The Remove? entry for ' + p.name + ' ("' + rmRaw + '") — leave it blank, or put YES to remove the product.');
+      }
+      var line = { productNo: String(p.productNo), name: p.name,
+        curKing: Number(p.countKing) || 0, curVeterans: Number(p.countVeterans) || 0,
+        countKing: null, countVeterans: null, remove: isRm };
+      if (!isRm) {
+        [{ idx: iCk, store: 'King Street', field: 'countKing', cur: Number(p.countKing) || 0 },
+         { idx: iCv, store: 'Veterans Blvd', field: 'countVeterans', cur: Number(p.countVeterans) || 0 }
+        ].forEach(function (sc) {
+          var cell = String(cells[sc.idx] || '').trim();
+          if (permitted.length && permitted.indexOf(sc.store) < 0) {
+            if (cell !== '' && Number(cell) !== sc.cur) {
+              errors.push('The ' + sc.store + ' count for ' + p.name + ' was changed in the file, but you are not approved for ' + sc.store + ' — that count is not yours to set.');
+            }
+            return; // not offered: never sent, exactly like the on-screen grid
+          }
+          line[sc.field] = cell;
+        });
+      }
+      invRows.push(line);
+    }
+  }
+  return { ok: errors.length === 0, kind: kind, errors: errors, existing: existing, invRows: invRows, newProducts: newProducts };
+}
+
+/* Pure: turn extracted sheet rows into the batch payload parts.
+ * existing: [{productNo, currentPrice, dropQty, newPrice}] as
+ * read off the grid (newPrice is the raw typed text); added:
+ * [{name, price, barcode, category}] for new-product rows
+ * (their price was already parsed by parsePrice when the row
+ * was added). Lines with no change (no quantity, a blank new
+ * price, or a new price equal to the current one) drop out —
+ * the bridge re-validates everything anyway. A non-blank new
+ * price that parsePrice rejects is NOT silently dropped: it
+ * lands in errors, naming the line, so the vendor can fix the
+ * text they typed (which stays untouched in the field). */
+function sheetChangesFromRows(existing, added) {
+  var dropoffs = [], priceChanges = [], errors = [];
+  (existing || []).forEach(function (r) {
+    var qty = Number(r.dropQty);
+    if (isFinite(qty) && qty > 0) dropoffs.push({ productNo: r.productNo, qty: qty });
+    if (r.newPrice !== '' && r.newPrice != null) {
+      var np = parsePrice(r.newPrice);
+      if (np === null) {
+        errors.push('The new price for product ' + r.productNo + ' ("' + r.newPrice + '") is not a price — use a number over $0 with at most 2 decimal places, like 6 or 6.50.');
+      } else if (Math.round(np * 100) !== Math.round(Number(r.currentPrice) * 100)) {
+        priceChanges.push({ productNo: r.productNo, newPrice: np });
+      }
+    }
+  });
+  var newProducts = (added || []).map(function (a) {
+    return { name: a.name, price: Number(a.price), barcode: a.barcode, category: a.category };
+  });
+  return { dropoffs: dropoffs, priceChanges: priceChanges, newProducts: newProducts, errors: errors };
+}
+/* Pure: the verification lines for a sheet's drop-offs. For
+ * each dropped product: the count of record from the loaded
+ * tab data, + the quantity submitted, = the expected new
+ * total, at the store the sheet was for — "Pocket Dino —
+ * King Street: 14 + 6 = 20". The point is to show the vendor
+ * the system ADDS a drop-off onto their count; it never
+ * overwrites it. Computed client-side from the loaded data +
+ * the submitted quantities, so the mock preview and the live
+ * portal produce exactly the same lines. A drop-off whose
+ * product is not in the loaded data is skipped, never
+ * guessed — the bridge has already validated it. */
+function dropoffTotalLines(dropoffs, products, store) {
+  var byNo = {};
+  (products || []).forEach(function (p) { byNo[String(p.productNo)] = p; });
+  var lines = [];
+  (dropoffs || []).forEach(function (df) {
+    var p = byNo[String(df.productNo)];
+    if (!p) return;
+    var cur = store === 'Veterans Blvd' ? (Number(p.countVeterans) || 0) : (Number(p.countKing) || 0);
+    var qty = Number(df.qty) || 0;
+    lines.push(p.name + ' — ' + store + ': ' + cur + ' + ' + qty + ' = ' + (cur + qty));
+  });
+  return lines;
+}
+var DROPOFF_TOTALS_NOTE = 'Drop-offs are accepted on your word the moment the sheet goes in. Your count of record updates on the next daily pull, and will show the totals above.';
+function renderBlockHtml(d) {
+  if (!d.barcodeBlock.length) return '';
+  var h = '<table><tr><th>Barcode</th><th>Status</th><th>Product</th></tr>';
+  d.barcodeBlock.forEach(function (b) {
+    var chip = b.status === 'Unused' ? 'unused' : (b.status === 'In trial' ? 'trial' : 'regular');
+    h += '<tr><td>' + esc(b.barcode) + '</td><td><span class="chip ' + chip + '">' + esc(b.status) + '</span></td><td>' + esc(b.productUsingIt || '') + '</td></tr>';
+  });
+  return h + '</table>';
+}
+function renderSalesHtml(rows, emptyText) {
+  if (!rows.length) return '<p class="small">' + emptyText + '</p>';
+  var h = '<table><tr><th>Month</th><th>Store</th><th>Sales</th><th>Your share</th></tr>';
+  rows.forEach(function (s) {
+    h += '<tr><td>' + esc(s.month) + '</td><td>' + esc(s.store) + '</td><td>' + money(s.gross) + '</td><td>' + money(s.shareToYou) + '</td></tr>';
+  });
+  return h + '</table>';
+}
+function renderPiecesHtml(d) {
+  var onWall = (d.pieces || []).filter(function (p) { return p.status === 'On wall'; });
+  if (!onWall.length) {
+    return '<p class="small">Your space is empty right now, and it is being held for you. ' +
+      'When you bring in your next piece, register it below — it adopts your barcode, ' +
+      'the same one on your wall cards, and its 30-day clock starts that day.</p>' +
+      '<button onclick="focusPieceForm()">Bring in a new piece</button>';
+  }
+  var h = '<table><tr><th>Piece</th><th>Price</th><th>Store</th><th>Up since</th><th></th></tr>';
+  onWall.forEach(function (p) {
+    var q = esc(p.piece).replace(/'/g, "\\'");
+    var qs = esc(p.store).replace(/'/g, "\\'");
+    h += '<tr><td>' + esc(p.piece) + (p.flagged ? ' <span class="chip flag">Time to rotate</span>' : '') +
+      '</td><td>' + money(p.price) + '</td><td>' + esc(p.store) + '</td>' +
+      '<td>' + esc(p.dateUp) + (p.flagDate ? '<br><span class="small">rotate by ' + esc(p.flagDate) + '</span>' : '') + '</td>' +
+      '<td><span class="pmenu"><button class="secondary pmenu-btn" onclick="pieceMenu(this)" aria-label="Actions for this piece">▾</button>' +
+      '<span class="pmenu-list hidden">' +
+      '<button onclick="takeDownPiece(\'' + q + '\', this)">Take it down</button>' +
+      '<button onclick="startSwap(\'' + q + '\', \'' + qs + '\')">Swap for a new piece</button>' +
+      '</span></span></td></tr>';
+  });
+  return h + '</table>';
+}
+function renderSoldHtml(d) {
+  if (!d.sold.length) return '<p class="small">Nothing sold yet.</p>';
+  var h = '<table><tr><th>Date</th><th>Piece</th><th>Price</th><th>Your share</th></tr>';
+  d.sold.forEach(function (s) {
+    h += '<tr><td>' + esc(s.dateSold) + '</td><td>' + esc(s.piece) + '</td><td>' + money(s.price) + '</td><td>' + money(s.shareToArtist) + '</td></tr>';
+  });
+  return h + '</table>';
+}
+
+function renderMain(d) {
+  session.data = d;
+  if (d.person && d.person.type === 'Owner') { loadOwner(); return; }
+  $('view-signin').classList.add('hidden');
+  $('view-main').classList.remove('hidden');
+  $('signout').classList.remove('hidden');
+  $('who').textContent = (d.person.business ? d.person.business + ' — ' : '') + d.person.name;
+  var ag = d.agreement || {};
+  if (ag.needsAcceptance) {
+    $('agreement-card').classList.remove('hidden');
+    $('agreement-title').textContent = ag.title || 'Your agreement';
+    $('agreement-text').textContent = ag.text || '';
+    $('agreement-note').textContent = ag.acceptedVersion
+      ? 'The agreement has been updated. Please read and accept the new version — you can keep viewing your page, and submissions reopen as soon as you accept.'
+      : 'Welcome! Please read and accept your agreement — your page fully opens as soon as you do.';
+  } else {
+    $('agreement-card').classList.add('hidden');
+  }
+  document.querySelectorAll('.gateable').forEach(function (b) { b.disabled = !!ag.needsAcceptance; });
+
+  if (d.person.type === 'Vendor') {
+    $('vendor-sections').classList.remove('hidden');
+    $('artist-sections').classList.add('hidden');
+    sheetNewRows = [];
+    $('sheet-store-area').innerHTML = renderStoreControlHtml(d);
+    $('sheet').innerHTML = renderVendorGridHtml(d);
+    $('block').innerHTML = renderBlockHtml(d);
+    $('sales').innerHTML = renderSalesHtml(d.sales, 'No sales recorded yet this month.');
+    refreshCategoryOptions();
+    refreshBarcodeOptions();
+    setSheetMode('sheet');
+  } else {
+    $('artist-sections').classList.remove('hidden');
+    $('vendor-sections').classList.add('hidden');
+    $('pieces').innerHTML = renderPiecesHtml(d);
+    $('sold').innerHTML = renderSoldHtml(d);
+    $('artist-barcode-line').textContent = d.artistBarcode ? ('Your artist barcode (on your wall cards): ' + d.artistBarcode) : '';
+    $('ap-barcode-note').textContent = d.artistBarcode
+      ? ('Your barcode: ' + d.artistBarcode + '. It is yours and it never changes. Registering a piece adopts this barcode into that piece, so a sale scanned under it settles to the piece you have registered here.')
+      : '';
+    resetPieceForm();
+    updateCardPreview();
+  }
+}
+
+function loadMain() {
+  api('readMyTab').then(function (res) {
+    if (!res.success) { fail(res); return; }
+    showMsg('', '');
+    renderMain(res);
+  });
+}
+
+/* ================= Owner view =================
+ * An owner session (flagged owner by the bridge, for the
+ * VP_OWNER_EMAILS addresses) has no tab of its own: readMyTab
+ * answers with the Owner shape, renderMain hands over to
+ * loadOwner, and the approvals page loads instead. One list
+ * across all vendors, grouped by person, each item with
+ * Approve and Reject; acting on an item reloads the list, so
+ * a decided item leaves it. */
+var ownerItems = [];
+
+function loadOwner() {
+  api('ownerListPending').then(function (res) {
+    if (!res.success) { fail(res); return; }
+    showMsg('', '');
+    renderOwner(res.items || []);
+  });
+}
+
+function renderOwner(items) {
+  ownerItems = items;
+  $('view-signin').classList.add('hidden');
+  $('view-main').classList.remove('hidden');
+  $('signout').classList.remove('hidden');
+  $('who').textContent = 'Perks owner — approvals';
+  $('agreement-card').classList.add('hidden');
+  $('vendor-sections').classList.add('hidden');
+  $('artist-sections').classList.add('hidden');
+  $('account-card').classList.add('hidden');
+  $('owner-sections').classList.remove('hidden');
+  $('pending-list').innerHTML = renderPendingHtml(items);
+}
+
+function renderPendingHtml(items) {
+  if (!items || !items.length) {
+    return '<p class="small">Nothing is waiting. A new product or a price change lands here the moment a vendor submits it.</p>';
+  }
+  var h = '', lastPerson = null;
+  items.forEach(function (it, i) {
+    var who = (it.personBusiness ? it.personBusiness + ' — ' : '') + it.personName;
+    if (who !== lastPerson) { h += '<h3>' + esc(who) + '</h3>'; lastPerson = who; }
+    var buttons = '<button onclick="ownerApprove(' + i + ')">Approve</button>' +
+      '<button class="secondary" onclick="ownerReject(' + i + ')">Reject</button>';
+    if (it.kind === 'claim') {
+      h += '<div class="pending-item"><p><strong>New product:</strong> ' + esc(it.productName) +
+        ' — ' + money(it.price) + '<br><span class="small">Category: ' + esc(it.category || 'General') +
+        ' · Barcode: ' + esc(it.barcode) +
+        (it.dateSubmitted ? ' · Submitted ' + esc(it.dateSubmitted) : '') +
+        (it.photo ? ' · <a href="' + esc(it.photo) + '" target="_blank" rel="noopener">Photo</a>' : '') +
+        '</span></p>' + buttons + '</div>';
+    } else {
+      h += '<div class="pending-item"><p><strong>Price change:</strong> ' + esc(it.productName) +
+        ' — ' + money(it.oldPrice) + ' -> ' + money(it.newPrice) + '<br><span class="small">' +
+        (it.dateSubmitted ? 'Submitted ' + esc(it.dateSubmitted) : '') +
+        '</span></p>' + buttons + '</div>';
+    }
+  });
+  return h;
+}
+
+window.ownerApprove = function (i) { ownerDecide(i, 'ownerApproveItem'); };
+window.ownerReject = function (i) { ownerDecide(i, 'ownerRejectItem'); };
+function ownerDecide(i, action) {
+  var it = ownerItems[i];
+  if (!it) return;
+  api(action, { ref: it.ref }).then(function (res) {
+    if (!res.success) { fail(res); return; }
+    showMsg('good', res.message || 'Done.');
+    loadOwner();
+  });
+}
+
+/* ================= Vendor working sheet =================
+ * New-product rows added during this visit live in sheetNewRows
+ * (with their photo input element, moved into the grid row) and
+ * go out with everything else on the one submit. */
+var sheetNewRows = [];
+
+/* Store scope (Ken, Dec 15, 2026): a vendor is approved to
+ * sell at one store or both — the approval records their
+ * store(s) on the roster, and readMyTab hands them back as
+ * person.storesList. The sheet's drop-off store control is
+ * built from that list and nothing else: two approved stores
+ * → a dropdown of just those two; one approved store → the
+ * store shown fixed, no dropdown. The bridge re-checks the
+ * submitted store against the same roster record. The
+ * both-stores fallback only covers a bridge that sent no
+ * list at all. */
+function permittedStores(d) {
+  var list = (d && d.person && d.person.storesList) || [];
+  return list.length ? list.slice() : ['King Street', 'Veterans Blvd'];
+}
+function renderStoreControlHtml(d) {
+  var stores = permittedStores(d);
+  if (stores.length === 1) {
+    return '<p style="margin:2px 0 10px;"><strong id="sheet-store-fixed" data-store="' +
+      esc(stores[0]) + '">' + esc(stores[0]) + '</strong></p>';
+  }
+  var h = '<select id="sheet-store">';
+  stores.forEach(function (s) { h += '<option>' + esc(s) + '</option>'; });
+  return h + '</select>';
+}
+function sheetStoreValue() {
+  var sel = $('sheet-store');
+  if (sel) return sel.value;
+  var fx = $('sheet-store-fixed');
+  return fx ? fx.getAttribute('data-store') : '';
+}
+
+/* The vendor card has two modes over the same product list:
+ * the working sheet (drop-offs, prices, new products) and the
+ * inventory count. Switching re-renders the inventory grid
+ * from the last data read, so it always opens on the counts
+ * of record. */
+var sheetMode = 'sheet';
+function setSheetMode(m) {
+  sheetMode = m;
+  $('mode-sheet').classList.toggle('hidden', m !== 'sheet');
+  $('mode-inventory').classList.toggle('hidden', m !== 'inventory');
+  $('btn-mode-sheet').classList.toggle('on', m === 'sheet');
+  $('btn-mode-inventory').classList.toggle('on', m === 'inventory');
+  if (m === 'inventory' && session.data) $('inv-sheet').innerHTML = renderInventoryGridHtml(session.data);
+}
+
+function submitInventory() {
+  var rows = [];
+  document.querySelectorAll('#inv-sheet tr.irow').forEach(function (tr) {
+    var k = tr.querySelector('.inv-k'), v = tr.querySelector('.inv-v');
+    rows.push({
+      productNo: tr.getAttribute('data-pno'), name: tr.getAttribute('data-name'),
+      curKing: Number(tr.getAttribute('data-ck')), curVeterans: Number(tr.getAttribute('data-cv')),
+      countKing: k ? k.value : null, countVeterans: v ? v.value : null,
+      remove: tr.querySelector('.inv-rm').checked
+    });
+  });
+  var res = inventoryChangesFromRows(rows);
+  if (res.errors.length) { showMsg('err', res.errors[0]); return; }
+  if (!res.lines.length) {
+    showMsg('err', 'Nothing changed — the counts showing already match your counts of record, and nothing is ticked to remove.');
+    return;
+  }
+  api('submitVendorInventory', { lines: res.lines }).then(function (r) {
+    if (!r.success) { fail(r); return; }
+    showMsg('good', r.message);
+    loadMain();
+  });
+}
+
+/* ================= File download / upload =================
+ * A parsed upload waits in pendingUpload behind the review
+ * summary — nothing is submitted until the vendor confirms
+ * what the file contains. */
+var pendingUpload = null;
+
+function downloadCsv(filename, text) {
+  var blob = new Blob([text], { type: 'text/csv' });
+  /* Phones first: a silent anchor download does nothing visible in
+   * many mobile browsers, so offer the file through the share sheet
+   * (Save to Files, open in Excel) when the device supports it. */
+  try {
+    if (typeof File !== 'undefined' && navigator.canShare) {
+      var file = new File([blob], filename, { type: 'text/csv' });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function () { saveBlob(blob, filename); });
+        return;
+      }
+    }
+  } catch (e) { /* fall through to the plain download */ }
+  saveBlob(blob, filename);
+}
+
+function saveBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  if (a.parentNode) a.parentNode.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+
+function hideUploadReview() {
+  pendingUpload = null;
+  $('upload-review').classList.add('hidden');
+}
+
+function handleUploadText(text) {
+  if (!session.data) return;
+  var parsed = parseUploadCsv(text, session.data.products, permittedStores(session.data), session.data.barcodeBlock);
+  if (!parsed.ok) { hideUploadReview(); showMsg('err', parsed.errors[0]); return; }
+  if (parsed.kind === 'sheet') {
+    var ch = sheetChangesFromRows(parsed.existing, parsed.newProducts);
+    if (ch.errors.length) { hideUploadReview(); showMsg('err', ch.errors[0]); return; }
+    if (!ch.dropoffs.length && !ch.priceChanges.length && !ch.newProducts.length) {
+      hideUploadReview();
+      showMsg('err', 'That file has no changes in it — fill in a drop-off quantity, a new price, or a new product row, save, and upload again.');
+      return;
+    }
+    pendingUpload = { kind: 'sheet', dropoffs: ch.dropoffs, priceChanges: ch.priceChanges, newProducts: ch.newProducts };
+    /* The same verification lines the on-screen submit shows
+     * after it lands: count of record + the file's quantity =
+     * the expected new total, so a vendor working from home
+     * sees the system adds to the count before confirming. */
+    var totalLines = dropoffTotalLines(ch.dropoffs, session.data.products, sheetStoreValue());
+    $('upload-summary').textContent = 'This working sheet has ' + ch.dropoffs.length +
+      ' drop-off line(s) for ' + sheetStoreValue() + ', ' + ch.priceChanges.length +
+      ' price change(s) and ' + ch.newProducts.length +
+      ' new product(s). Drop-offs land on your word; price changes and new products go to Perks as Pending. Submit?' +
+      (totalLines.length ? '\n' + totalLines.join('\n') + '\n' + DROPOFF_TOTALS_NOTE : '');
+  } else {
+    var iv = inventoryChangesFromRows(parsed.invRows);
+    if (iv.errors.length) { hideUploadReview(); showMsg('err', iv.errors[0]); return; }
+    if (!iv.lines.length) {
+      hideUploadReview();
+      showMsg('err', 'That file has no changes in it — change a count or mark a removal, save, and upload again.');
+      return;
+    }
+    var nRem = iv.lines.filter(function (l) { return l.remove; }).length;
+    pendingUpload = { kind: 'inventory', lines: iv.lines };
+    $('upload-summary').textContent = 'This inventory file changes ' + (iv.lines.length - nRem) +
+      ' product count(s) and removes ' + nRem + ' product(s). What you submit becomes your count of record. Submit?';
+  }
+  showMsg('', '');
+  $('upload-review').classList.remove('hidden');
+}
+
+function submitPendingUpload() {
+  if (!pendingUpload) return;
+  var job = pendingUpload.kind === 'sheet'
+    ? api('submitVendorSheet', { store: sheetStoreValue(), date: $('sheet-date').value,
+        dropoffs: pendingUpload.dropoffs, priceChanges: pendingUpload.priceChanges, newProducts: pendingUpload.newProducts || [] })
+    : api('submitVendorInventory', { lines: pendingUpload.lines });
+  job.then(function (res) {
+    if (!res.success) { fail(res); return; }
+    hideUploadReview();
+    showMsg('good', res.message);
+    loadMain();
+  });
+}
+
+function sheetCategories() {
+  var cats = groupByCategory(session.data ? session.data.products : [])
+    .map(function (g) { return g.category; });
+  sheetNewRows.forEach(function (r) { if (cats.indexOf(r.category) < 0) cats.push(r.category); });
+  return cats;
+}
+
+function refreshCategoryOptions() {
+  var sel = $('nr-category');
+  if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '';
+  sheetCategories().forEach(function (c) {
+    var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+  });
+  var o = document.createElement('option');
+  o.value = '__new__'; o.textContent = 'New category…'; sel.appendChild(o);
+  if (cur) sel.value = cur;
+  $('nr-newcat-row').classList.toggle('hidden', sel.value !== '__new__');
+}
+
+/* The barcode dropdown offers ONLY this vendor's currently
+ * Unused block barcodes, minus any already claimed by a new row
+ * on this sheet — that is how a vendor attaches a label they
+ * hold to a new item. */
+function refreshBarcodeOptions() {
+  var sel = $('nr-barcode');
+  if (!sel) return;
+  var used = {};
+  sheetNewRows.forEach(function (r) { used[r.barcode] = true; });
+  sel.innerHTML = '';
+  ((session.data && session.data.barcodeBlock) || [])
+    .filter(function (b) { return b.status === 'Unused' && !used[b.barcode]; })
+    .forEach(function (b) {
+      var o = document.createElement('option');
+      o.value = b.barcode; o.textContent = b.barcode + ' (#' + b.productNo + ')'; sel.appendChild(o);
+    });
+  if (!sel.options.length) {
+    var o = document.createElement('option');
+    o.value = ''; o.textContent = 'No unused labels left'; sel.appendChild(o);
+  }
+}
+
+function resetAddRowControls() {
+  $('nr-name').value = '';
+  $('nr-price').value = '';
+  $('nr-newcat').value = '';
+  // The photo input moved into the grid row; give the panel a fresh one.
+  $('nr-photo-slot').innerHTML = '<input id="nr-photo" type="file" accept="image/*">';
+}
+
+function addSheetRow() {
+  var isNewCat = $('nr-category').value === '__new__';
+  var cat = isNewCat ? $('nr-newcat').value.trim() : $('nr-category').value;
+  var name = $('nr-name').value.trim();
+  var price = parsePrice($('nr-price').value);
+  var barcode = $('nr-barcode').value;
+  if (!cat) { showMsg('err', 'Pick a category, or name a new one.'); return; }
+  if (!name) { showMsg('err', 'Give the new product a name.'); return; }
+  if (price === null) { showMsg('err', 'The new product price is not a price — use a number over $0 with at most 2 decimal places, like 6 or 6.50.'); return; }
+  if (!barcode) { showMsg('err', 'Pick one of your unused barcodes for the new product.'); return; }
+  var entry = { name: name, price: price, barcode: barcode, category: cat, photoInput: $('nr-photo'), tr: null };
+
+  var table = document.querySelector('#sheet table.sheet');
+  if (!table) {
+    $('sheet').innerHTML = '<table class="sheet">' + sheetHeadHtml() + '</table>';
+    table = document.querySelector('#sheet table.sheet');
+  }
+  var tbody = null;
+  table.querySelectorAll('tbody').forEach(function (tb) { if (tb.getAttribute('data-cat') === cat) tbody = tb; });
+  if (!tbody) {
+    tbody = document.createElement('tbody');
+    tbody.setAttribute('data-cat', cat);
+    tbody.innerHTML = '<tr class="cathead"><td colspan="8">' + esc(cat) + '</td></tr>';
+    table.appendChild(tbody);
+  }
+  var tr = document.createElement('tr');
+  tr.className = 'prow newrow';
+  var tdName = document.createElement('td');
+  tdName.innerHTML = esc(name) + ' <span class="chip pending">New</span><br>';
+  tdName.appendChild(entry.photoInput); // moves the file input into the row
+  var rm = document.createElement('button');
+  rm.className = 'secondary mini-btn'; rm.textContent = 'Remove row';
+  rm.onclick = function () { removeSheetRow(entry); };
+  tdName.appendChild(document.createElement('br'));
+  tdName.appendChild(rm);
+  tr.appendChild(tdName);
+  [barcode, money(price), '—', '—', '—', '—', '—'].forEach(function (v) {
+    var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+  entry.tr = tr;
+  sheetNewRows.push(entry);
+  resetAddRowControls();
+  refreshCategoryOptions();
+  refreshBarcodeOptions();
+  showMsg('good', '"' + name + '" is on the sheet under ' + cat + '. It goes to Perks when you submit the whole sheet.');
+}
+
+function removeSheetRow(entry) {
+  var i = sheetNewRows.indexOf(entry);
+  if (i >= 0) sheetNewRows.splice(i, 1);
+  if (entry.tr && entry.tr.parentNode) entry.tr.parentNode.removeChild(entry.tr);
+  refreshBarcodeOptions();
+}
+
+function submitSheet() {
+  var existing = [];
+  document.querySelectorAll('#sheet tr.prow[data-pno]').forEach(function (tr) {
+    existing.push({
+      productNo: tr.getAttribute('data-pno'),
+      currentPrice: Number(tr.getAttribute('data-price')),
+      dropQty: tr.querySelector('.in-do').value,
+      newPrice: tr.querySelector('.in-np').value
+    });
+  });
+  var changes = sheetChangesFromRows(existing, sheetNewRows);
+  if (changes.errors.length) { showMsg('err', changes.errors[0]); return; }
+  if (!changes.dropoffs.length && !changes.priceChanges.length && !changes.newProducts.length) {
+    showMsg('err', 'Nothing on the sheet has changed yet — fill in a drop-off quantity, a new price, or add a product first.');
+    return;
+  }
+  /* Verification lines for the confirmation: count of record
+   * (from the data loaded before this submit) + each drop-off
+   * quantity = the expected new total, per dropped product. */
+  var totalLines = dropoffTotalLines(changes.dropoffs,
+    session.data ? session.data.products : [], sheetStoreValue());
+  var jobs = sheetNewRows.map(function (r) {
+    return new Promise(function (resolve) { photoDataUrl(r.photoInput, resolve); });
+  });
+  Promise.all(jobs).then(function (urls) {
+    changes.newProducts.forEach(function (np, i) { np.photo = urls[i]; });
+    api('submitVendorSheet', {
+      store: sheetStoreValue(), date: $('sheet-date').value,
+      dropoffs: changes.dropoffs, priceChanges: changes.priceChanges,
+      newProducts: changes.newProducts
+    }).then(function (res) {
+      if (!res.success) { fail(res); return; }
+      sheetNewRows = [];
+      var msg = res.message;
+      if (totalLines.length) msg += '\n' + totalLines.join('\n') + '\n' + DROPOFF_TOTALS_NOTE;
+      showMsg('good', msg);
+      loadMain();
+    });
+  });
+}
+
+function photoDataUrl(input, cb) {
+  var f = input.files && input.files[0];
+  if (!f) { cb(''); return; }
+  var img = new Image();
+  img.onload = function () {
+    var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+    var c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    cb(c.toDataURL('image/jpeg', 0.8));
+  };
+  img.src = URL.createObjectURL(f);
+}
+
+function updateCardPreview() {
+  /* Reads the price field to render the PREVIEW only — the
+   * parsed rendering goes on the wall-card preview, and the
+   * input itself is never written back to while typing. */
+  var n = $('ap-name').value.trim(), p = parsePrice($('ap-price').value);
+  $('ap-cardpreview').textContent = (n || 'Piece name') + (p !== null ? ' — ' + money(p) : '');
+}
+/* ================= Artist current-piece actions =================
+ * The piece's actions hide behind the small ▾ menu on the piece:
+ * "Take it down" (two taps — the menu item arms first) and
+ * "Swap for a new piece", which points the ONE registration
+ * form at the piece being replaced. Registering any piece —
+ * first piece, next after a sale, or a swap — adopts the
+ * artist's own barcode into that piece; the barcode is shown
+ * on the form and is never editable. */
+var swapTarget = null;
+
+window.pieceMenu = function (btn) {
+  var list = btn.parentNode.querySelector('.pmenu-list');
+  var wasHidden = list.classList.contains('hidden');
+  document.querySelectorAll('.pmenu-list').forEach(function (l) { l.classList.add('hidden'); });
+  if (wasHidden) list.classList.remove('hidden');
+};
+window.takeDownPiece = function (piece, item) {
+  if (!item.dataset.armed) {
+    item.dataset.armed = '1';
+    item.textContent = 'Tap again to confirm take-down';
+    item.classList.add('armed');
+    return;
+  }
+  api('artistTakeDownPiece', { piece: piece }).then(function (res) {
+    if (!res.success) { fail(res); return; }
+    showMsg('good', res.message || 'Done.');
+    loadMain();
+  });
+};
+window.startSwap = function (piece, store) {
+  swapTarget = piece;
+  document.querySelectorAll('.pmenu-list').forEach(function (l) { l.classList.add('hidden'); });
+  $('ap-title').textContent = 'Swap in a new piece';
+  var bc = (session.data && session.data.artistBarcode) || '';
+  $('ap-swapbar').textContent = 'Swapping out "' + piece + '". The new piece adopts your barcode' +
+    (bc ? ' (' + bc + ')' : '') + ' in its place — the barcode is yours and never changes.';
+  $('ap-swapbar').classList.remove('hidden');
+  $('btn-addpiece').textContent = 'Swap in this piece';
+  $('btn-cancelswap').classList.remove('hidden');
+  $('ap-store').value = store;
+  $('ap-name').value = '';
+  $('ap-price').value = '';
+  updateCardPreview();
+  focusPieceForm();
+};
+window.focusPieceForm = function () {
+  var t = $('ap-title');
+  if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var n = $('ap-name');
+  if (n && n.focus) n.focus();
+};
+function resetPieceForm() {
+  swapTarget = null;
+  $('ap-title').textContent = 'Bring in a new piece';
+  $('ap-swapbar').classList.add('hidden');
+  $('ap-swapbar').textContent = '';
+  $('btn-addpiece').textContent = 'Register this piece';
+  $('btn-cancelswap').classList.add('hidden');
+}
+
+/* ================= Wire up ================= */
+document.addEventListener('DOMContentLoaded', function () {
+  if (MOCK) showMsg('info', 'Test mode (' + MOCK + ') — sample data, nothing is real or saved.');
+  else if (!BRIDGE_URL) showMsg('info', 'Staged build: the bridge is not connected yet, so sign-in is disabled until deploy. Add ?mock=vendor, ?mock=artist or ?mock=owner to the address to preview.');
+
+  $('btn-code').onclick = function () {
+    api('requestCode', { email: $('email').value.trim() }).then(function (res) {
+      if (!res.success) { fail(res); return; }
+      $('code-row').classList.remove('hidden');
+      showMsg('good', 'Code sent. It is in your email now and works for 10 minutes.');
+    });
+  };
+  $('btn-verify').onclick = function () {
+    api('verifyCode', { email: $('email').value.trim(), code: $('code').value.trim() }).then(function (res) {
+      if (!res.success) { fail(res); return; }
+      session.token = res.token;
+      try { sessionStorage.setItem('vpToken', res.token); } catch (e) {}
+      loadMain();
+    });
+  };
+  $('link-password').onclick = function (e) { e.preventDefault(); $('pw-row').classList.toggle('hidden'); };
+  $('btn-pw').onclick = function () {
+    api('passwordLogin', { email: $('email').value.trim(), password: $('password').value }).then(function (res) {
+      if (!res.success) { fail(res); return; }
+      session.token = res.token;
+      try { sessionStorage.setItem('vpToken', res.token); } catch (e) {}
+      loadMain();
+    });
+  };
+  $('signout').onclick = function () {
+    session.token = ''; session.data = null;
+    try { sessionStorage.removeItem('vpToken'); } catch (e) {}
+    location.reload();
+  };
+  $('btn-accept').onclick = function () {
+    api('acceptAgreement').then(function (res) {
+      if (!res.success) { fail(res); return; }
+      showMsg('good', res.message || 'Agreement accepted.');
+      loadMain();
+    });
+  };
+  $('btn-setpw').onclick = function () {
+    api('setPassword', { password: $('setpw').value }).then(function (res) {
+      if (!res.success) { fail(res); return; }
+      showMsg('good', 'Password set. You can use it next time you sign in.');
+      $('setpw').value = '';
+    });
+  };
+  $('btn-addrow').onclick = addSheetRow;
+  $('btn-submitsheet').onclick = submitSheet;
+  $('btn-mode-sheet').onclick = function () { setSheetMode('sheet'); };
+  $('btn-mode-inventory').onclick = function () { setSheetMode('inventory'); };
+  $('btn-submitinventory').onclick = submitInventory;
+  $('btn-download-sheet').onclick = function () { if (session.data) downloadCsv('perks-working-sheet.csv', buildSheetCsv(session.data)); };
+  $('btn-download-inv').onclick = function () { if (session.data) downloadCsv('perks-inventory.csv', buildInventoryCsv(session.data)); };
+  $('up-file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { handleUploadText(String(reader.result || '')); };
+    reader.onerror = function () { showMsg('err', 'That file could not be read. Save it as CSV and try again.'); };
+    reader.readAsText(f);
+    this.value = '';
+  });
+  $('btn-upload-submit').onclick = submitPendingUpload;
+  $('btn-upload-cancel').onclick = function () { hideUploadReview(); showMsg('', ''); };
+  // Per-product photo control: picking a file on an existing
+  // product's row uploads it straight away (a live write —
+  // their product's picture, no approval). New-product rows
+  // carry their own photo input and are not data-pno rows, so
+  // they never reach this handler.
+  $('sheet').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t.classList || !t.classList.contains('in-photo')) return;
+    var pno = t.getAttribute('data-pno');
+    if (!pno) return;
+    photoDataUrl(t, function (url) {
+      if (!url) return;
+      api('vendorSetProductPhoto', { productNo: pno, photo: url }).then(function (res) {
+        if (!res.success) { fail(res); return; }
+        showMsg('good', res.message);
+        loadMain();
+      });
+    });
+  });
+  $('nr-category').addEventListener('change', function () {
+    $('nr-newcat-row').classList.toggle('hidden', $('nr-category').value !== '__new__');
+  });
+  // Highlight edited cells and rows on the working sheet as the
+  // vendor types, so they can see exactly what will go.
+  $('sheet').addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.classList || (!t.classList.contains('in-do') && !t.classList.contains('in-np'))) return;
+    var tr = t.closest ? t.closest('tr') : null;
+    if (!tr) return;
+    var doIn = tr.querySelector('.in-do'), npIn = tr.querySelector('.in-np');
+    var doChanged = Number(doIn.value) > 0;
+    var npParsed = parsePrice(npIn.value);
+    var npChanged = npIn.value !== '' &&
+      (npParsed === null || Math.round(npParsed * 100) !== Math.round(Number(tr.getAttribute('data-price')) * 100));
+    doIn.classList.toggle('edited', doChanged);
+    npIn.classList.toggle('edited', npChanged);
+    tr.classList.toggle('edited-row', doChanged || npChanged);
+  });
+  $('ap-name').addEventListener('input', updateCardPreview);
+  $('ap-price').addEventListener('input', updateCardPreview);
+  $('btn-addpiece').onclick = function () {
+    photoDataUrl($('ap-photo'), function (photo) {
+      if (!photo) { showMsg('err', 'Please add the photo of the piece with its wall card — it is required.'); return; }
+      var price = parsePrice($('ap-price').value);
+      if (price === null) { showMsg('err', 'The piece price is not a price — use a number over $0 with at most 2 decimal places, like 120 or 120.50.'); return; }
+      var payload = { name: $('ap-name').value.trim(), price: price,
+        store: $('ap-store').value, photo: photo };
+      var action = 'artistAddPiece';
+      if (swapTarget) { payload.oldPiece = swapTarget; action = 'artistSwapPiece'; }
+      api(action, payload).then(function (res) {
+        if (!res.success) { fail(res); return; }
+        showMsg('good', res.message); loadMain();
+      });
+    });
+  };
+  $('btn-cancelswap').onclick = function () { resetPieceForm(); };
+
+  // Google sign-in (only when a client ID is configured).
+  if (GOOGLE_CLIENT_ID) {
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = function () {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: function (cred) {
+        api('googleSignIn', { idToken: cred.credential }).then(function (res) {
+          if (!res.success) { fail(res); return; }
+          session.token = res.token;
+          try { sessionStorage.setItem('vpToken', res.token); } catch (e) {}
+          loadMain();
+        });
+      }});
+      $('google-row').classList.remove('hidden');
+      google.accounts.id.renderButton($('google-btn'), { theme: 'outline', size: 'large', width: 280 });
+    };
+    document.head.appendChild(s);
+  }
+
+  // Resume a live session on reload.
+  try {
+    var saved = sessionStorage.getItem('vpToken');
+    if (saved) { session.token = saved; loadMain(); }
+  } catch (e) {}
+});
+</script>
+</body>
+</html>
