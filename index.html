@@ -200,6 +200,11 @@
 
     <div id="owner-sections" class="hidden">
       <div class="card">
+        <h2>Applications waiting</h2>
+        <p class="small">New vendor and artist applications, copied in from the application forms. Approving one runs the whole setup at once: their page is created in the Vendor and Artist Book, their roster row goes Active, a vendor gets their block of new-item barcodes or an artist gets their own barcode, and the welcome email goes out. For an artist, their Toast item is queued for Muse's back-office pass, because Toast cannot be written to automatically. Rejecting creates nothing at all.</p>
+        <div id="applications-list"></div>
+      </div>
+      <div class="card">
         <h2>Waiting for an owner</h2>
         <p class="small">Every vendor's pending new products and price changes, in one list. Approving a new product makes it a regular and adopts its barcode. Approving a price change puts the new price on the product. Rejecting a new product frees its barcode label back to the vendor's unused block.</p>
         <div id="pending-list"></div>
@@ -362,6 +367,27 @@ function mockPending_() {
   ];
   return mockPendingItems;
 }
+/* The owner view's sample applications: one artist and one
+ * vendor waiting in the Applications tab's shape. Stateful
+ * like the rest of the mock: an approve or a reject decides
+ * the row, and the waiting list (which returns Pending rows
+ * only) shrinks. Series numbers for mock approvals start at
+ * 501 so they can never be mistaken for real Book numbers. */
+var mockApplications = null;
+var mockNextSeries = 501;
+function mockApplications_() {
+  if (!mockApplications) mockApplications = [
+    { rowNumber: 2, received: '2026-12-15 09:12', type: 'Artist', name: 'Sample Artist Applicant',
+      business: '', email: 'artist.applicant@example.com', phone: '7805550101',
+      about: 'Paints prairie landscapes and still life', stores: 'Both', website: 'sampleartist.example',
+      photo: '', splitMakerPct: 75, status: 'Pending', leadId: 'MOCK-A1', decided: '', assigned: '' },
+    { rowNumber: 3, received: '2026-12-15 10:03', type: 'Vendor', name: 'Sample Vendor Applicant',
+      business: 'Sample Preserves', email: 'vendor.applicant@example.com', phone: '7805550102',
+      about: 'Small-batch jams and preserves', stores: 'King Street', website: '',
+      photo: 'https://photos.example/preserves', splitMakerPct: 80, status: 'Pending', leadId: 'MOCK-V1', decided: '', assigned: '' }
+  ];
+  return mockApplications;
+}
 function mockApi(action, payload) {
   if (action === 'requestCode') return { success: true };
   if (action === 'verifyCode' || action === 'passwordLogin' || action === 'googleSignIn') {
@@ -374,6 +400,44 @@ function mockApi(action, payload) {
     return mockStore_();
   }
   if (action === 'ownerListPending') return { success: true, items: mockPending_() };
+  if (action === 'ownerListApplications') {
+    return { success: true, applications: mockApplications_().filter(function (a) { return a.status === 'Pending'; }) };
+  }
+  if (action === 'ownerApproveApplicationRow') {
+    var mApp = null;
+    mockApplications_().forEach(function (a) { if (a.rowNumber === Number(payload.rowNumber)) mApp = a; });
+    if (!mApp) return { success: false, error: 'That application row could not be found. (mock)' };
+    if (mApp.status === 'Approved') return { success: false, error: mApp.name + ' has already been approved. Nothing was done again. (mock)' };
+    if (mApp.status !== 'Pending') return { success: false, error: 'That application is no longer waiting. (mock)' };
+    var mPct = Number(payload.splitMakerPct != null ? payload.splitMakerPct : mApp.splitMakerPct);
+    if (!isFinite(mPct) || Math.floor(mPct) !== mPct || mPct < 1 || mPct > 99) {
+      return { success: false, error: 'The split must be a whole percent to the maker, from 1 to 99. (mock)' };
+    }
+    var mNum = mockNextSeries++;
+    var mBarcode = ean13(mNum);
+    mApp.status = 'Approved'; mApp.splitMakerPct = mPct;
+    mApp.decided = mockToday_() + ' 10:00';
+    var mTab = mApp.type === 'Vendor' && mApp.business ? (mApp.business + ' - ' + mApp.name.split(' ')[0]) : mApp.name;
+    if (mApp.type === 'Artist') {
+      mApp.assigned = mNum + ' - ' + mBarcode;
+      return { success: true, tabName: mTab, seriesNumber: mNum, barcode: mBarcode, welcomeEmail: 'sent', toastQueued: true,
+        message: mApp.name + ' approved. Their page "' + mTab + '" is live, their barcode ' + mNum + ' - ' + mBarcode +
+          ' is assigned, and their Toast item is queued for Muse\'s back-office pass. The welcome email was sent. (mock)' };
+    }
+    mApp.assigned = 'Block ' + mNum + '-' + (mNum + 19) + ' (first barcode ' + mBarcode + ')';
+    return { success: true, tabName: mTab, seriesNumber: mNum, barcode: mBarcode,
+      blockStart: mNum, blockEnd: mNum + 19, welcomeEmail: 'sent', toastQueued: false,
+      message: mApp.name + ' approved. Their page "' + mTab + '" is live and their barcode block ' +
+        mNum + '-' + (mNum + 19) + ' is assigned. The welcome email was sent. (mock)' };
+  }
+  if (action === 'ownerRejectApplication') {
+    var rApp = null;
+    mockApplications_().forEach(function (a) { if (a.rowNumber === Number(payload.rowNumber)) rApp = a; });
+    if (!rApp) return { success: false, error: 'That application row could not be found. (mock)' };
+    if (rApp.status !== 'Pending') return { success: false, error: 'That application is no longer waiting. (mock)' };
+    rApp.status = 'Rejected'; rApp.decided = mockToday_() + ' 10:00';
+    return { success: true, message: rApp.name + ' marked Rejected. No page, no roster row and no email were created. (mock)' };
+  }
   if (action === 'ownerApproveItem' || action === 'ownerRejectItem') {
     var ref = payload.ref || {};
     var list = mockPending_();
@@ -978,12 +1042,16 @@ function loadMain() {
  * Approve and Reject; acting on an item reloads the list, so
  * a decided item leaves it. */
 var ownerItems = [];
+var ownerApplications = [];
 
 function loadOwner() {
-  api('ownerListPending').then(function (res) {
-    if (!res.success) { fail(res); return; }
-    showMsg('', '');
-    renderOwner(res.items || []);
+  api('ownerListApplications').then(function (ares) {
+    ownerApplications = ares.success ? (ares.applications || []) : [];
+    api('ownerListPending').then(function (res) {
+      if (!res.success) { fail(res); return; }
+      showMsg('', '');
+      renderOwner(res.items || []);
+    });
   });
 }
 
@@ -998,7 +1066,74 @@ function renderOwner(items) {
   $('artist-sections').classList.add('hidden');
   $('account-card').classList.add('hidden');
   $('owner-sections').classList.remove('hidden');
+  $('applications-list').innerHTML = renderApplicationsHtml(ownerApplications);
   $('pending-list').innerHTML = renderPendingHtml(items);
+}
+
+/* One waiting application: who they are, what they make,
+ * where they want to sell, their photo (an image when the
+ * field holds a link, the recorded text otherwise), an
+ * editable split (percent to the maker, prefilled from the
+ * application) and the two decisions. Reject arms on the
+ * first tap and fires on the second, the same two-tap
+ * pattern as taking a piece down. */
+function renderApplicationsHtml(applications) {
+  if (!applications || !applications.length) {
+    return '<p class="small">No applications waiting.</p>';
+  }
+  var h = '';
+  applications.forEach(function (a, i) {
+    var who = esc(a.name) + (a.business ? ', ' + esc(a.business) : '');
+    var photo = /^https?:\/\//.test(String(a.photo || ''))
+      ? '<p><img src="' + esc(a.photo) + '" alt="Application photo" style="max-width:100%;border-radius:8px;"></p>'
+      : (a.photo ? '<p class="small">Photo: ' + esc(a.photo) + '</p>' : '');
+    h += '<div class="pending-item"><p><strong>' + who + '</strong> ' +
+      '<span class="chip pending">' + esc(a.type) + '</span><br>' +
+      (a.about ? esc(a.about) + '<br>' : '') +
+      '<span class="small">Stores: ' + esc(a.stores || '') +
+      ' · Email: ' + esc(a.email || '') +
+      (a.phone ? ' · Phone: ' + esc(a.phone) : '') +
+      (a.website ? ' · ' + esc(a.website) : '') +
+      (a.received ? '<br>Received ' + esc(a.received) : '') +
+      '</span></p>' + photo +
+      '<label>Split to the maker (%)</label>' +
+      '<input type="number" class="app-split" data-row="' + esc(a.rowNumber) + '" min="1" max="99" step="1" value="' +
+      esc(a.splitMakerPct != null ? a.splitMakerPct : 75) + '">' +
+      '<button onclick="ownerApproveApplication(' + i + ')">Approve</button>' +
+      '<button class="secondary" onclick="ownerRejectApplication(' + i + ', this)">Reject</button></div>';
+  });
+  return h;
+}
+
+window.ownerApproveApplication = function (i) {
+  var a = ownerApplications[i];
+  if (!a) return;
+  var input = document.querySelector('input.app-split[data-row="' + a.rowNumber + '"]');
+  var pct = input ? Number(input.value) : a.splitMakerPct;
+  if (!isFinite(pct) || Math.floor(pct) !== pct || pct < 1 || pct > 99) {
+    showMsg('err', 'The split for ' + a.name + ' must be a whole percent to the maker, from 1 to 99.');
+    return;
+  }
+  ownerDecideApplication(i, 'ownerApproveApplicationRow', { rowNumber: a.rowNumber, splitMakerPct: pct });
+};
+window.ownerRejectApplication = function (i, btn) {
+  if (btn && !btn.dataset.armed) {
+    btn.dataset.armed = '1';
+    btn.textContent = 'Tap again to confirm reject';
+    btn.classList.add('armed');
+    return;
+  }
+  var a = ownerApplications[i];
+  if (!a) return;
+  ownerDecideApplication(i, 'ownerRejectApplication', { rowNumber: a.rowNumber });
+};
+function ownerDecideApplication(i, action, payload) {
+  api(action, payload).then(function (res) {
+    if (!res.success) { fail(res); return; }
+    ownerApplications.splice(i, 1);
+    $('applications-list').innerHTML = renderApplicationsHtml(ownerApplications);
+    showMsg('good', res.message || 'Done.');
+  });
 }
 
 function renderPendingHtml(items) {
