@@ -110,7 +110,7 @@
           <button id="btn-mode-inventory" class="secondary mini-btn modebtn">Inventory count</button>
         </p>
         <div id="mode-sheet">
-          <p class="small">Your whole range on one sheet, grouped by category. Fill in a drop-off quantity or a new price on any line, add new products below, then submit the whole sheet at once. Drop-off quantities land on your word: what you enter counts straight into your stock, and you are responsible for your own counts (Perks is not responsible for lost or stolen items). New prices and new products land as Pending for Perks to approve. Changed lines highlight as you type so you can see exactly what will go. Your on-hand counts are read-only here — they move when Toast records a sale, a drop-off lands, or you set them yourself with an inventory count.</p>
+          <p class="small">Your whole range on one sheet, grouped by category. Fill in a drop-off quantity or a new price on any line, add new products below, then submit the whole sheet at once. Drop-off quantities land on your word: what you enter counts straight into your stock, and you are responsible for your own counts (Perks is not responsible for lost or stolen items). New prices and new products take effect right away, no approval needed. Changed lines highlight as you type so you can see exactly what will go. Your on-hand counts are read-only here — they move when Toast records a sale, a drop-off lands, or you set them yourself with an inventory count.</p>
           <label>Drop-offs on this sheet are for</label>
           <div id="sheet-store-area"></div>
           <label>Planned drop-off date (optional)</label>
@@ -477,7 +477,7 @@ function mockApi(action, payload) {
     return { success: true, counts: { dropoffs: nD, priceChanges: nP, newProducts: nN },
       message: 'Sheet submitted (mock — nothing was written): ' + nD + ' drop-off line(s) accepted on your word' +
         (nD ? ' — they count into your stock like a confirmed drop-off' : '') +
-        '; ' + nP + ' price change(s) and ' + nN + ' new product(s) land as Pending for Perks to approve.' };
+        '; ' + nP + ' price change(s) and ' + nN + ' new product(s) take effect right away.' };
   }
   if (action === 'submitVendorInventory') {
     /* Mirror the bridge: counts are validated as whole numbers
